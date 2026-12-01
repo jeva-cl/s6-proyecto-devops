@@ -1,0 +1,42 @@
+name: Integracion Continua
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  integracion:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Obtener codigo del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r api/src/requirements.txt
+
+      - name: Ejecutar pruebas de la API
+        run: pytest -v api/tests
+        env:
+          PYTHONPATH: api/src
+
+      - name: Validar configuracion Docker Compose
+        run: docker compose config
+
+      - name: Construir imagenes de los servicios
+        run: docker compose build
+
+      - name: Despliegue simulado
+        run: echo "Despliegue simulado completado correctamente"
